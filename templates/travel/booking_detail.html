@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking {{ booking.booking_id }} - Travel Booking{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3>Booking Details</h3>
+                <span class="badge bg-{% if booking.status == 'confirmed' %}success{% else %}danger{% endif %} fs-6">
+                    {{ booking.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h5>Booking Information</h5>
+                        <p>
+                            <strong>Booking ID:</strong> {{ booking.booking_id }}<br>
+                            <strong>Booking Date:</strong> {{ booking.booking_date|date:"M d, Y H:i" }}<br>
+                            <strong>Number of Seats:</strong> {{ booking.number_of_seats }}<br>
+                            <strong>Total Price:</strong> ${{ booking.total_price }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Travel Information</h5>
+                        <p>
+                            <strong>Travel ID:</strong> {{ booking.travel_option.travel_id }}<br>
+                            <strong>Type:</strong> {{ booking.travel_option.get_travel_type_display }}<br>
+                            <strong>Route:</strong> {{ booking.travel_option.source }} → {{ booking.travel_option.destination }}<br>
+                            <strong>Date & Time:</strong> {{ booking.travel_option.departure_date|date:"M d, Y" }} at {{ booking.travel_option.departure_time|time:"h:i A" }}
+                        </p>
+                    </div>
+                </div>
+                
+                {% if booking.passenger_details.passengers %}
+                <div class="mb-3">
+                    <h5>Passenger Details</h5>
+                    <div class="passenger-list">
+                        {% for passenger in booking.passenger_details.passengers %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span><i class="fas fa-user"></i> {{ passenger.name }}</span>
+                                <small class="text-muted">Passenger {{ forloop.counter }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if booking.status == 'confirmed' %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Booking Confirmed!</strong> Your seats are reserved for this journey.
+                </div>
+                {% else %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-times-circle"></i>
+                    <strong>Booking Cancelled.</strong> This booking has been cancelled.
+                </div>
+                {% endif %}
+                
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'travel:my_bookings' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to My Bookings
+                    </a>
+                    
+                    {% if booking.status == 'confirmed' %}
+                    <a href="{% url 'travel:cancel_booking' booking.booking_id %}" class="btn btn-outline-danger">
+                        <i class="fas fa-times"></i> Cancel Booking
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Journey Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-{% if booking.travel_option.travel_type == 'flight' %}plane{% elif booking.travel_option.travel_type == 'train' %}train{% else %}bus{% endif %} fa-2x text-primary"></i>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Departure</h6>
+                    <p class="mb-1">{{ booking.travel_option.source }}</p>
+                    <small class="text-muted">
+                        {{ booking.travel_option.departure_date|date:"l, M d, Y" }}<br>
+                        {{ booking.travel_option.departure_time|time:"h:i A" }}
+                    </small>
+                </div>
+                
+                <div class="text-center mb-3">
+                    <i class="fas fa-arrow-down text-muted"></i>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Arrival</h6>
+                    <p class="mb-1">{{ booking.travel_option.destination }}</p>
+                    <small class="text-muted">
+                        {{ booking.travel_option.arrival_date|date:"l, M d, Y" }}<br>
+                        {{ booking.travel_option.arrival_time|time:"h:i A" }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6>Important Information</h6>
+            </div>
+            <div class="card-body">
+                <small class="text-muted">
+                    <p><strong>Check-in:</strong> Please arrive 30 minutes before departure.</p>
+                    <p><strong>ID Required:</strong> Valid photo ID required for travel.</p>
+                    <p><strong>Cancellation:</strong> Free cancellation up to 24 hours before departure.</p>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

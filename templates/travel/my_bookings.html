@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings - Travel Booking{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>My Bookings</h2>
+        
+        {% if bookings %}
+            <div class="row">
+                {% for booking in bookings %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">{{ booking.booking_id }}</h6>
+                            <span class="badge bg-{% if booking.status == 'confirmed' %}success{% else %}danger{% endif %}">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">{{ booking.travel_option.source }} → {{ booking.travel_option.destination }}</h5>
+                            <p class="card-text">
+                                <i class="fas fa-calendar"></i> {{ booking.travel_option.departure_date|date:"M d, Y" }}<br>
+                                <i class="fas fa-clock"></i> {{ booking.travel_option.departure_time|time:"h:i A" }}<br>
+                                <i class="fas fa-chair"></i> {{ booking.number_of_seats }} seat{{ booking.number_of_seats|pluralize }}<br>
+                                <i class="fas fa-dollar-sign"></i> ${{ booking.total_price }}
+                            </p>
+                            <p class="text-muted small">
+                                Booked on {{ booking.booking_date|date:"M d, Y" }}
+                            </p>
+                            <a href="{% url 'travel:booking_detail' booking.booking_id %}" class="btn btn-outline-primary btn-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Bookings pagination">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-ticket-alt fa-3x text-muted mb-3"></i>
+                <h3>No bookings found</h3>
+                <p class="text-muted">You haven't made any bookings yet.</p>
+                <a href="{% url 'travel:home' %}" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search for Travel Options
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
